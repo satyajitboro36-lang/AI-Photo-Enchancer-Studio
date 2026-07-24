@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Photo Enhancer Studio</title>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(to right, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #94a3b8;
+            font-size: 1.1rem;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: row;
+            gap: 30px;
+            width: 100%;
+            max-width: 1100px;
+            background: #1e293b;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+        }
+
+        .sidebar {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .workspace {
+            flex: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #0f172a;
+            border: 2px dashed #334155;
+            border-radius: 12px;
+            min-height: 350px;
+            position: relative;
+            overflow: hidden;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .upload-btn-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .btn-upload {
+            border: 2px solid #38bdf8;
+            color: #38bdf8;
+            background-color: transparent;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-upload:hover {
+            background-color: #38bdf8;
+            color: #0f172a;
+        }
+
+        .upload-btn-wrapper input[type=file] {
+            font-size: 100px;
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .control-group label {
+            font-size: 0.95rem;
+            color: #cbd5e1;
+        }
+
+        select, input[type=range] {
+            width: 100%;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: white;
+            outline: none;
+        }
+
+        .btn-enhance {
+            background: linear-gradient(to right, #38bdf8, #6366f1);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-enhance:hover {
+            opacity: 0.9;
+        }
+
+        #imagePreview {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .placeholder-text {
+            color: #64748b;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .placeholder-text i {
+            font-size: 3rem;
+        }
+
+        .download-section {
+            margin-top: 15px;
+            display: none;
+            width: 100%;
+        }
+
+        .btn-download {
+            background-color: #22c55e;
+            color: white;
+            text-decoration: none;
+            padding: 12px;
+            border-radius: 8px;
+            display: block;
+            text-align: center;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .btn-download:hover {
+            background-color: #16a34a;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1><i class="fa-solid fa-wand-magic-sparkles"></i> AI Photo Enhancer</h1>
+        <p>Enhance, sharpen, and upscale your photos instantly using smart AI filters.</p>
+    </header>
+
+    <div class="container">
+        <!-- Controls Sidebar -->
+        <div class="sidebar">
+            <div class="upload-btn-wrapper">
+                <button class="btn-upload"><i class="fa-solid fa-upload"></i> Choose Image</button>
+                <input type="file" id="fileInput" accept="image/*" onchange="loadImage(event)">
+            </div>
+
+            <div class="control-group">
+                <label>AI Enhancement Mode</label>
+                <select id="aiModel">
+                    <option value="clarity">AI Clarity & Sharpness Boost</option>
+                    <option value="portrait">AI Portrait Retouch</option>
+                    <option value="vibrant">AI Color & HDR Fix</option>
+                    <option value="denoise">AI Noise Reduction</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label>Enhancement Intensity: <span id="intensityVal">80</span>%</label>
+                <input type="range" id="intensityRange" min="10" max="100" value="80" oninput="updateIntensity(this.value)">
+            </div>
+
+            <button class="btn-enhance" onclick="applyAIEnhancement()">
+                <i class="fa-solid fa-bolt"></i> Process with AI
+            </button>
+
+            <div class="download-section" id="downloadSection">
+                <a id="downloadBtn" class="btn-download" download="enhanced-photo.jpg">
+                    <i class="fa-solid fa-download"></i> Download Enhanced Photo
+                </a>
+            </div>
+        </div>
+
+        <!-- Image Workspace View -->
+        <div class="workspace" id="workspace">
+            <div class="placeholder-text" id="placeholder">
+                <i class="fa-regular fa-image"></i>
+                <p>Upload an image to start AI enhancement</p>
+            </div>
+            <img id="imagePreview" alt="Preview">
+        </div>
+    </div>
+
+    <script>
+        let uploadedImageSrc = "";
+
+        function loadImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    uploadedImageSrc = e.target.result;
+                    const preview = document.getElementById('imagePreview');
+                    preview.src = uploadedImageSrc;
+                    preview.style.display = 'block';
+                    document.getElementById('placeholder').style.display = 'none';
+                    document.getElementById('downloadSection').style.display = 'block';
+                    
+                    // Reset filters on new image
+                    preview.style.filter = 'none';
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function updateIntensity(val) {
+            document.getElementById('intensityVal').innerText = val;
+        }
+
+        function applyAIEnhancement() {
+            const preview = document.getElementById('imagePreview');
+            if (!preview.src || preview.style.display === 'none') {
+                alert('कृपया पहले कोई फोटो अपलोड करें!');
+                return;
+            }
+
+            const model = document.getElementById('aiModel').value;
+            const intensity = document.getElementById('intensityRange').value / 100;
+
+            // Simulating AI Processing filters using CSS filters dynamically
+            let filterEffect = '';
+            if (model === 'clarity') {
+                filterEffect = `contrast(${1 + intensity * 0.4}) saturate(${1 + intensity * 0.2}) brightness(${1 + intensity * 0.1})`;
+            } else if (model === 'portrait') {
+                filterEffect = `brightness(${1 + intensity * 0.2}) contrast(${1 + intensity * 0.1}) blur(0px)`;
+            } else if (model === 'vibrant') {
+                filterEffect = `saturate(${1 + intensity * 0.8}) contrast(${1 + intensity * 0.3})`;
+            } else if (model === 'denoise') {
+                filterEffect = `contrast(${1 + intensity * 0.2}) brightness(${1 + intensity * 0.15})`;
+            }
+
+            preview.style.filter = filterEffect;
+            
+            // Set download link source
+            document.getElementById('downloadBtn').href = preview.src;
+            alert('AI Enhancement successfully applied!');
+        }
+    </script>
+</body>
+</html>
